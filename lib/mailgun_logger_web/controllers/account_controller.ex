@@ -32,7 +32,7 @@ defmodule MailgunLoggerWeb.AccountController do
 
     case Accounts.update_account(account, params) do
       {:ok, _} -> redirect(conn, to: ~p"/accounts")
-      {:error, changeset} -> render(conn, :edit, changeset: changeset)
+      {:error, changeset} -> render(conn, :edit, changeset: changeset, account: account)
     end
   end
 

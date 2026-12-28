@@ -15,6 +15,10 @@ defmodule MailgunLogger.AccountTest do
     assert "can't be blank" in errors_on(changeset).domain
   end
 
+  test "does not show the api_key in inspect" do
+    refute inspect(%Account{api_key: "key-secret"}) =~ "key-secret"
+  end
+
   test "validates api_key uniqueness" do
     account = insert(:account)
 

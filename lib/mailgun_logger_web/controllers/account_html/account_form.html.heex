@@ -14,8 +14,15 @@
     </a>
   </div>
 
-  <.input field={f[:api_key]} label="API key" />
+  <.input
+    field={f[:api_key]}
+    type="password"
+    label="API key"
+    placeholder={mask_key(@changeset.data.api_key)}
+    autocomplete="new-password"
+  />
   <div class="form-hint">
+    <span :if={@changeset.data.api_key}>Leave empty to keep the current key.</span>
     <a href="https://app.mailgun.com/app/account/security/api_keys" target="_blank">
       Find on Mailgun dashboard
     </a>

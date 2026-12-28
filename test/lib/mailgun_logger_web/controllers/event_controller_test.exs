@@ -473,6 +473,19 @@ defmodule MailgunLoggerWeb.EventControllerTest do
       assert html_response(conn, 200) == ~s(<td _bgcolor="red">Hi</td>)
     end
 
+    test "shows the message in a sandbox without scripts", %{conn: conn} do
+      event = stored_event(has_stored_message: true)
+      body = Jason.encode!(%{"body-html" => "<script>alert(1)</script>"})
+      Req.Test.stub(ExAws, &Plug.Conn.send_resp(&1, 200, body))
+
+      conn = get(conn, ~p"/events/#{event}/stored_message")
+      assert [csp] = get_resp_header(conn, "content-security-policy")
+      directives = String.split(csp, "; ")
+      assert "sandbox allow-popups allow-popups-to-escape-sandbox" in directives
+      assert "default-src 'none'" in directives
+      refute csp =~ "script-src"
+    end
+
     @tag :capture_log
     test "shows the message from Mailgun when it is not on S3", %{conn: conn} do
       event = stored_event(has_stored_message: true)
