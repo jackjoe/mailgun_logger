@@ -53,12 +53,29 @@ defmodule MailgunLoggerWeb.EventController do
     render(conn, :show, event: event)
   end
 
+  # An email is untrusted content: show it without scripts and outside our origin.
+  @stored_message_csp Enum.join(
+                        [
+                          "sandbox allow-popups allow-popups-to-escape-sandbox",
+                          "default-src 'none'",
+                          "img-src http: https: data:",
+                          "style-src 'unsafe-inline' http: https:",
+                          "font-src http: https: data:",
+                          "base-uri 'none'",
+                          "form-action 'none'",
+                          "frame-ancestors 'self'"
+                        ],
+                        "; "
+                      )
+
   def stored_message(conn, %{"id" => event_id}) do
     with %Event{} = event <- Events.get_event(event_id),
          event = Events.preload(event, :account),
          client = Mailgun.Client.new(event.account),
          {:ok, content} <- Mailgun.Events.get_stored_message_content(event, client) do
-      html(conn, String.replace(content, "bgcolor", "_bgcolor"))
+      conn
+      |> put_resp_header("content-security-policy", @stored_message_csp)
+      |> html(String.replace(content, "bgcolor", "_bgcolor"))
     else
       _ ->
         conn
