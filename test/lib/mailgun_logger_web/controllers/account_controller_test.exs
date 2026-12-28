@@ -1,6 +1,8 @@
 defmodule MailgunLoggerWeb.AccountControllerTest do
   use MailgunLoggerWeb.ConnCase
 
+  import ExUnit.CaptureLog
+
   alias MailgunLogger.Accounts
 
   setup :log_in_user
@@ -77,6 +79,48 @@ defmodule MailgunLoggerWeb.AccountControllerTest do
     html = html_response(conn, 200)
     assert headings(html) == ["Edit account"]
     assert html =~ ~s(value="#{account.domain}")
+  end
+
+  test "the edit form shows only the end of the API key", %{conn: conn} do
+    account = insert(:account, api_key: "key-0123456789abcd")
+    html = conn |> get(~p"/accounts/#{account}/edit") |> html_response(200)
+    assert html =~ ~s(placeholder="••••abcd")
+    assert html =~ "Leave empty to keep the current key"
+    refute html =~ "key-0123456789abcd"
+  end
+
+  test "keeps the API key when the field is empty", %{conn: conn} do
+    account = insert(:account, api_key: "key-old")
+    params = %{"domain" => "new.example.com", "api_key" => ""}
+    conn = put(conn, ~p"/accounts/#{account}", %{"account" => params})
+    assert redirected_to(conn) == ~p"/accounts"
+
+    assert %{domain: "new.example.com", api_key: "key-old"} =
+             Accounts.get_account_by_id(account.id)
+  end
+
+  test "replaces the API key", %{conn: conn} do
+    account = insert(:account, api_key: "key-old")
+    conn = put(conn, ~p"/accounts/#{account}", %{"account" => %{"api_key" => "key-new"}})
+    assert redirected_to(conn) == ~p"/accounts"
+    assert Accounts.get_account_by_id(account.id).api_key == "key-new"
+  end
+
+  test "shows errors for an invalid update", %{conn: conn} do
+    account = insert(:account)
+    conn = put(conn, ~p"/accounts/#{account}", %{"account" => %{"domain" => ""}})
+    html = html_response(conn, 200)
+    assert headings(html) == ["Edit account"]
+    assert html =~ "can&#39;t be blank"
+  end
+
+  test "does not log the API key parameter", %{conn: conn} do
+    account = insert(:account)
+    params = %{"account" => %{"api_key" => "key-new"}}
+    Logger.configure(level: :debug)
+    on_exit(fn -> Logger.configure(level: :warning) end)
+    log = capture_log(fn -> put(conn, ~p"/accounts/#{account}", params) end)
+    assert log =~ ~s("api_key" => "[FILTERED]")
   end
 
   test "updates an account", %{conn: conn} do

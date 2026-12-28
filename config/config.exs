@@ -35,7 +35,8 @@ config :esbuild,
 
 config :phoenix,
   format_encoders: [json: Jason],
-  json_library: Jason
+  json_library: Jason,
+  filter_parameters: ["password", "api_key"]
 
 config :flop, repo: MailgunLogger.Repo
 

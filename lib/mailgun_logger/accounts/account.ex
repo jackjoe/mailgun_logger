@@ -22,7 +22,7 @@ defmodule MailgunLogger.Account do
         }
 
   schema "accounts" do
-    field(:api_key, :string)
+    field(:api_key, :string, redact: true)
     field(:domain, :string)
     field(:is_active, :boolean, default: false)
     field(:is_eu, :boolean, default: false)
@@ -39,9 +39,16 @@ defmodule MailgunLogger.Account do
   def changeset(%Account{} = account, attrs \\ %{}) do
     account
     |> cast(attrs, [:api_key, :domain, :is_active, :is_eu])
+    |> keep_api_key()
     |> validate_required([:api_key, :domain])
     |> unique_constraint(:api_key, name: :accounts_api_key_domain_index)
   end
+
+  # The form never shows the saved key, so an empty field means no change.
+  defp keep_api_key(%{changes: %{api_key: nil}} = changeset),
+    do: delete_change(changeset, :api_key)
+
+  defp keep_api_key(changeset), do: changeset
 
   @doc "The result of the last run that fetched the events of this account."
   def run_changeset(%Account{} = account, attrs) do
