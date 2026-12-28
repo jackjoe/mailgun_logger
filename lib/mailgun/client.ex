@@ -3,6 +3,7 @@ defmodule Mailgun.Client do
 
   require Logger
 
+  @derive {Inspect, except: [:api_key]}
   defstruct [:api_key, :domain, :is_eu]
 
   @type t :: %__MODULE__{

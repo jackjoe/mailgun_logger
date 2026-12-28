@@ -16,6 +16,10 @@ defmodule Mailgun.ClientTest do
 
   defp page_url(page), do: "https://api.eu.mailgun.net/v3/mg.example.com/events/#{page}"
 
+  test "does not show the API key in inspect" do
+    refute inspect(Mailgun.Client.new("key-secret", "mg.example.com", false)) =~ "key-secret"
+  end
+
   test "gets a page of events from the EU API with basic auth" do
     test = self()
 
