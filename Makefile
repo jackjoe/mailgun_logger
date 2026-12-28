@@ -69,7 +69,7 @@ mysqldb2pg:
 		--env MYSQL_PWD="$(MYSQL_PWD)" \
 		--env MYSQL_HOST="$(MYSQL_HOST)" \
 		--env MYSQL_DB="$(MYSQL_DB)" \
-		\terraform-prov@pve
+		\
 		--env PG_USER="$(PG_USER)" \
 		--env PG_PASSWORD="$(PG_PASSWORD)" \
 		--env PG_HOST="$(PG_HOST)" \
