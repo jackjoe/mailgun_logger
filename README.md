@@ -218,7 +218,7 @@ config :mailgun_logger, MailgunLogger.Repo,
 
 The tests use the same variables, except `ML_DB_NAME`: the test database is always `mailgun_logger_test`.
 
-Either export your own enviroment variables or adhere to the defaults. Then, for convenience, run:
+Either export your own environment variables or adhere to the defaults. Then, for convenience, run:
 
 ```bash
 # runs mix local.hex, deps.get, compile; install dev certificates, make run (see below)
